@@ -12,9 +12,12 @@ jobs:
         with:
           lfs: true
 
-      - name: Show Xcode (image default is Xcode 27)
+      - name: Select Xcode 27.2 if the image has it
         run: |
           ls /Applications | grep -i '^Xcode' || true
+          if [ -d /Applications/Xcode_27.2.app ]; then
+            sudo xcode-select -s /Applications/Xcode_27.2.app/Contents/Developer
+          fi
           xcode-select -p
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
@@ -85,6 +88,14 @@ jobs:
 
       - name: Stage Android system image
         run: Andarium/scripts/stage-system-image.py
+
+      - name: Work around iOS 27.2-only API if Xcode is older
+        run: |
+          if ! xcodebuild -version | grep -q 'Xcode 27\.[2-9]'; then
+            echo "Xcode older than 27.2: removing the iOS 27.2-only authorization line"
+            sed -i '' '/return CMMotionManager.authorizationStatus/d' Andarium/Andarium/Live/MotionSensors.swift
+            sed -n '275,290p' Andarium/Andarium/Live/MotionSensors.swift
+          fi
 
       - name: Build app (no signing)
         run: |
