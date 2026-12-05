@@ -20,10 +20,15 @@ jobs:
           xcodebuild -version
 
       - name: Tools
-        run: brew install cmake ninja
+        run: brew install cmake ninja meson
 
       - name: Fetch pinned dependencies
         run: dependencies/prepare.sh
+
+      - name: Build GPU and network dependencies (iOS device)
+        run: |
+          dependencies/build-apple-gpu.sh --platform ios
+          dependencies/build-ios-network.sh --platform ios
 
       - name: Build Android runtime for iOS device
         run: |
