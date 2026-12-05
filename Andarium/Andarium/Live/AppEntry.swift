@@ -523,7 +523,7 @@ struct AppEntry {
         #if targetEnvironment(simulator)
         return true
         #else
-        return MTLCreateSystemDefaultDevice()?.supportsFamily(.metal4) ?? false
+        return true
         #endif
     }
 
