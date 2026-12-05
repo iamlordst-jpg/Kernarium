@@ -19,11 +19,28 @@ jobs:
           sudo xcode-select -s "$NEWEST/Contents/Developer"
           xcodebuild -version
 
+      - name: Metal Toolchain
+        run: xcodebuild -downloadComponent MetalToolchain || true
+
       - name: Tools
-        run: brew install cmake ninja meson
+        run: |
+          brew install cmake ninja autoconf automake gettext libtool gperf groff rsync pkgconf make
+          echo "$(brew --prefix gettext)/bin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix libtool)/libexec/gnubin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix make)/libexec/gnubin" >> "$GITHUB_PATH"
+          python3 -m venv .build/gpu-tools-venv
+          .build/gpu-tools-venv/bin/pip install meson mako pyyaml packaging
+
+      - name: Git identity
+        run: |
+          git config --global user.name "ci"
+          git config --global user.email "iamlordst-jpg@users.noreply.github.com"
 
       - name: Fetch pinned dependencies
-        run: dependencies/prepare.sh
+        run: |
+          dependencies/prepare.sh
+          dependencies/prepare.sh --product apple-gpu-vulkan-experiment
+          dependencies/prepare.sh --product ios-network
 
       - name: Build GPU and network dependencies (iOS device)
         run: |
