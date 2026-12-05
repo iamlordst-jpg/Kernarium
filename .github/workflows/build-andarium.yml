@@ -71,8 +71,8 @@ jobs:
             tar -xzf "$f" -C prebuilt/extracted
           done
           find prebuilt/extracted -maxdepth 2 -type d
-          SRC=$(find prebuilt/extracted -maxdepth 2 -type d -name 'lineage24-*-r33' | head -1)
-          AOT=$(find prebuilt/extracted -maxdepth 2 -type d -name 'lineage24-*-r33-aot' | head -1)
+          SRC="$GITHUB_WORKSPACE/$(find prebuilt/extracted -maxdepth 2 -type d -name 'lineage24-*-r33' | head -1)"
+          AOT="$GITHUB_WORKSPACE/$(find prebuilt/extracted -maxdepth 2 -type d -name 'lineage24-*-r33-aot' | head -1)"
           echo "source: $SRC"
           echo "aot: $AOT"
           android/lineage-24/tools/install-release.py --source "$SRC" --aot-artifact "$AOT"
