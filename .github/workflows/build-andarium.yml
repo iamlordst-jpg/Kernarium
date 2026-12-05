@@ -47,6 +47,36 @@ jobs:
           dependencies/build-apple-gpu.sh --platform ios
           dependencies/build-ios-network.sh --platform ios
 
+      - name: Download prebuilt Android kernel and system (release andarium-1.2)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p prebuilt
+          gh release download andarium-1.2 --repo imxieyi/Kernarium \
+            --dir prebuilt \
+            --pattern 'android-6.18-*.tar.gz' \
+            --pattern 'lineage24-*.tar.gz'
+          ls -lh prebuilt
+
+      - name: Install prebuilt kernel artifact
+        run: |
+          mkdir -p .build/kernel/artifacts
+          tar -xzf prebuilt/android-6.18-*.tar.gz -C .build/kernel/artifacts
+          ls -la .build/kernel/artifacts
+
+      - name: Install prebuilt Android system release
+        run: |
+          mkdir -p prebuilt/extracted
+          for f in prebuilt/lineage24-*.tar.gz; do
+            tar -xzf "$f" -C prebuilt/extracted
+          done
+          find prebuilt/extracted -maxdepth 2 -type d
+          SRC=$(find prebuilt/extracted -maxdepth 2 -type d -name 'lineage24-*-r33' | head -1)
+          AOT=$(find prebuilt/extracted -maxdepth 2 -type d -name 'lineage24-*-r33-aot' | head -1)
+          echo "source: $SRC"
+          echo "aot: $AOT"
+          android/lineage-24/tools/install-release.py --source "$SRC" --aot-artifact "$AOT"
+
       - name: Build Android runtime for iOS device
         run: |
           cmake --preset kernarium-ios-device-android
