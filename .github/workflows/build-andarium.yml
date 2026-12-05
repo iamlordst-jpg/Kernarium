@@ -5,19 +5,19 @@ on:
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
         with:
           lfs: true
 
-      - name: Select newest Xcode
+      - name: Show Xcode (image default is Xcode 27)
         run: |
           ls /Applications | grep -i '^Xcode' || true
-          NEWEST=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
-          sudo xcode-select -s "$NEWEST/Contents/Developer"
+          xcode-select -p
           xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
 
       - name: Metal Toolchain
         run: xcodebuild -downloadComponent MetalToolchain || true
